@@ -4,7 +4,6 @@ print("welcome to Number Guessing Game")
 
 
 comGuessNum  = random.randint(1,50)
-print(comGuessNum)
 
 
 def userChoice():
