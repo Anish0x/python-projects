@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        button {
+            margin: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        .section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Student Management System</h1>
+
+    <!-- Buttons -->
+    <button onclick="showSection('add')">Add New Student</button>
+    <button onclick="showSection('update')">Update Marks</button>
+    <button onclick="showSection('viewall')">View All Students</button>
+    <button onclick="showSection('viewone')">View Particular Student</button>
+    <button onclick="showSection('delete')">Delete Student</button>
+
+    <!-- Add Student -->
+    <div id="add" class="section">
+        <h2>Add Student</h2>
+        <form>
+            <input type="text" id="name" placeholder="Enter Name" required><br>
+            <input type="number" id = "marks" placeholder="Enter Marks" required><br>
+            <button type="button" onclick="addStudents()">Submit</button>
+            <div id="addresult"></div>
+        </form>
+    </div>
+
+    <!-- Update Marks -->
+    <div id="update" class="section">
+        <h2>Update Marks</h2>
+        <form>
+            <input type="text" id="updateName" placeholder="Enter Name" required><br>
+            <input type="number" id = "updateMarks"placeholder="Enter New Marks" required><br>
+            <button type="button" onclick="updateStudent()">Update</button>
+            <div id="updateresult"></div>
+        </form>
+    </div>
+
+    <!-- View All -->
+    <div id="viewall" class="section">
+        <h2>All Students</h2>
+         <button onclick="getStudents()">Load Students</button>
+         <div id="output"></div>
+    </div>
+
+    <!-- View One -->
+    <div id="viewone" class="section">
+        <h2>View Student</h2>
+        <form>
+            <input type="text" id="searchStudent" placeholder="Enter Name" required><br>
+            <button type="button" onclick="getserachStudent()">Search</button>
+            <div id="searchresult"></div>
+        </form>
+    </div>
+
+    <!-- Delete -->
+    <div id="delete" class="section">
+        <h2>Delete Student</h2>
+        <form>
+            <input type="text" id="removename" placeholder="Enter Name" required><br>
+            <button type="button" onclick="removestudent()">Delete</button>
+            <div id="removeresult"></div>
+        </form>
+    </div>
+
+    <script>
+        function showSection(id) {
+            // Hide all sections
+            let sections = document.querySelectorAll(".section");
+            sections.forEach(section => section.style.display = "none");
+
+            // Show selected section
+            document.getElementById(id).style.display = "block";
+        }
+
+        function getStudents() {
+    fetch("http://127.0.0.1:8000/student")
+    .then(response => response.json())
+    .then(data => {
+        let output = "";
+        data.forEach(student => {
+            output += `<p>Id: ${student.id},Name: ${student.name}, Mark: ${student.marks}</p>`;
+        });
+        document.getElementById("output").innerHTML = output;
+    });
+}
+        function addStudents(){
+            console.log("Button clicked");
+             const name = document.getElementById("name").value;
+             const marks = document.getElementById("marks").value;
+            fetch("http://127.0.0.1:8000/add-student",{
+                method: "POST",
+                mode: "cors",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    marks: parseInt(marks)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("addresult").innerHTML = data.message;
+            })
+
+
+        }
+        function updateStudent(){
+            const name = document.getElementById("updateName").value;
+            const marks = document.getElementById("updateMarks").value;
+            fetch("http://127.0.0.1:8000/update-student",{
+                method: "PUT",
+                mode: "cors",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    marks: parseInt(marks)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("updateresult").innerHTML = data.message
+            })
+        }
+       
+        function removestudent(){
+            const name = document.getElementById("removename").value
+            fetch("http://127.0.0.1:8000/remove-student",{
+                method : "DELETE",
+                mode : "cors",
+                headers :{
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name : name
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("removeresult").innerHTML = data.message
+            })
+        }
+         function getserachStudent(){
+            document.getElementById("searchresult").innerHTML = "";
+            const name = document.getElementById("searchStudent").value;
+            fetch(`http://127.0.0.1:8000/student/${name}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data === null) {
+                    document.getElementById("searchresult").innerHTML = `<p>No data found with this name.</p>`
+                }
+                else
+                 document.getElementById("searchresult").innerHTML = `<p>Id ${data.id}, Name ${data.name}, Marks ${data.marks}</p>`
+            })
+        }
+    </script>
+
+</body>
+</html>
